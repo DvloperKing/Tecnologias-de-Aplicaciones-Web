@@ -1,0 +1,106 @@
+body {
+  background-color: #f7f9fc; /* A lighter, cleaner background */
+  font-family: "Inter", sans-serif;
+  color: #333;
+}
+
+.app-container {
+  max-width: 900px; /* Wider for a card layout */
+  margin: 2rem auto;
+  padding: 2rem;
+}
+
+h1 {
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.input-group .form-control {
+  border-radius: 0.5rem 0 0 0.5rem;
+  border: 1px solid #ddd;
+  box-shadow: none;
+  padding: 0.75rem 1rem;
+}
+
+.input-group .btn-primary {
+  border-radius: 0 0.5rem 0.5rem 0;
+  box-shadow: none;
+  background-color: #3498db;
+  border-color: #3498db;
+}
+
+#task-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(250px, 1fr)
+  ); /* Responsive grid */
+  gap: 1.5rem; /* Space between cards */
+  margin-top: 2rem;
+}
+
+.task-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 120px;
+}
+
+.task-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.task-card-content {
+  display: flex;
+  align-items: flex-start;
+  flex-grow: 1;
+}
+
+.form-check-input {
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: 0.1em;
+  margin-right: 0.75rem;
+  cursor: pointer;
+  flex-shrink: 0; /* Prevent checkbox from shrinking */
+}
+
+.task-text {
+  word-break: break-word; /* Allow long words to wrap */
+  cursor: pointer;
+  flex-grow: 1;
+}
+
+.task-card.completed .task-text {
+  text-decoration: line-through;
+  color: #95a5a6;
+}
+
+.task-card.completed {
+  opacity: 0.7;
+}
+
+.task-actions {
+  margin-top: 1rem;
+  align-self: flex-end;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.task-actions button {
+  background: none;
+  border: none;
+  color: #bdc3c7;
+  font-size: 0.9rem;
+  transition: color 0.2s ease-in-out;
+}
+
+.task-actions button:hover {
+  color: #34495e;
+}

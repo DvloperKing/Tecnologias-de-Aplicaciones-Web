@@ -1,0 +1,8 @@
+.btn-primary {
+  background-color: #ffd700 !important;
+  border: none !important;
+}
+
+.input::placeholder {
+  color: #ffffff !important;
+}

@@ -1,0 +1,156 @@
+/* Colores Pastel:
+   - Fondo: Lavanda Claro (#E6E6FA)
+   - Contenedor Principal: Blanco roto (#FAF0E6)
+   - Texto: Gris Oscuro (#333)
+*/
+
+body {
+    font-family: 'Arial', sans-serif;
+    text-align: center;
+    background-color: #E6E6FA; /* Lavanda Claro */
+    color: #333;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.weather-app {
+    background-color: #FAF0E6; /* Blanco roto */
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    width: 90%;
+}
+
+h1 {
+    color: #8A2BE2; /* Azul Violeta */
+    margin-bottom: 20px;
+}
+
+.search-box {
+    margin-bottom: 25px;
+}
+
+#city-input {
+    padding: 12px;
+    margin: 5px;
+    border: 2px solid #B0E0E6; /* Azul Claro Pastel */
+    border-radius: 8px;
+    width: 60%;
+    font-size: 16px;
+}
+
+#search-btn {
+    padding: 12px 20px;
+    background-color: #ADD8E6; /* Azul Pastel */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+#search-btn:hover {
+    background-color: #87CEEB; /* Azul Cielo más oscuro */
+}
+
+/* Sección de Clima Actual */
+#current-weather {
+    background-color: #FFE4E1; /* Rosa Pastel (Misty Rose) */
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 15px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#current-weather h2 {
+    color: #FF6347; /* Rojo Tomate (para contraste) */
+    margin-top: 0;
+}
+
+.weather-info {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    width: 100%;
+    justify-content: space-around;
+}
+
+.temp-main {
+    font-size: 3em;
+    font-weight: bold;
+    color: #4682B4; /* Azul Acero */
+}
+
+.icon-large {
+    width: 100px;
+    height: 100px;
+}
+
+/* Sección de Pronóstico */
+#forecast-weather {
+    padding: 10px 0;
+}
+
+#forecast-weather h2 {
+    color: #5F9EA0; /* Azul Cadete */
+    border-bottom: 1px solid #B0E0E6;
+    padding-bottom: 10px;
+}
+
+.forecast-container {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap; /* Para hacerlo responsive */
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.forecast-item {
+    background-color: #F0FFF0; /* Menta Pastel (Honeydew) */
+    padding: 15px;
+    border-radius: 10px;
+    width: 100px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.forecast-item h3 {
+    margin: 0 0 5px 0;
+    font-size: 0.9em;
+    color: #6A5ACD; /* Azul Pizarra */
+}
+
+.forecast-item img {
+    width: 50px;
+    height: 50px;
+    margin: 5px 0;
+}
+
+.temp-min-max {
+    font-size: 0.9em;
+    margin-top: 5px;
+}
+
+.temp-min {
+    color: #4682B4; /* Azul Acero */
+}
+
+.temp-max {
+    color: #FF6347; /* Rojo Tomate */
+    font-weight: bold;
+}
+
+.error {
+    color: #ff4757;
+    font-weight: bold;
+    margin-top: 15px;
+}

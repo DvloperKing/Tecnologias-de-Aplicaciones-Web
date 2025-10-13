@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App del Clima</title>
+    <link rel="stylesheet" href="climastyles.css">
+</head>
+<body>
+    <div class="weather-app">
+        <h1>Consulta del Clima</h1>
+        <div class="search-box">
+            <input type="text" id="city-input" placeholder="Ingresa el nombre de la ciudad">
+            <button id="search-btn">Buscar</button>
+        </div>
+
+        <div id="current-weather" class="weather-section">
+            <h2>Clima Actual</h2>
+            </div>
+
+        <div id="forecast-weather" class="weather-section">
+            <h2>Pronóstico</h2>
+            </div>
+        
+        <p id="error-message" class="error"></p>
+    </div>
+    <script src="climascript.js"></script>
+</body>
+</html>

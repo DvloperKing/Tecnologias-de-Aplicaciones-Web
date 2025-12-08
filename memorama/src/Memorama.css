@@ -1,0 +1,64 @@
+.memorama-container {
+  text-align: center;
+  padding: 20px;
+}
+
+.card-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 columnas automáticas */
+  gap: 15px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* El contenedor de la carta (espacio físico) */
+.card {
+  position: relative;
+  height: 120px; /* Altura fija necesaria para el flip */
+  perspective: 1000px; /* Profundidad 3D */
+  cursor: pointer;
+}
+
+/* El elemento interno que gira */
+.card > div {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.6s;
+  transform-style: preserve-3d; /* Clave para 3D */
+}
+
+/* Clase que activa el giro */
+.card > div.flipped {
+  transform: rotateY(180deg);
+}
+
+/* Estilos comunes para ambas caras */
+.front, .back {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 3rem;
+  position: absolute;
+  top: 0;
+  backface-visibility: hidden; /* Oculta la parte de atrás al girar */
+  border: 2px solid #fff;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+
+/* Cara Frontal (Interrogación) - Inicialmente visible */
+.front {
+  background-color: #333;
+  color: #fff;
+}
+
+/* Cara Trasera (Emoji) - Inicialmente oculta (rotada) */
+.back {
+  background-color: #fff;
+  transform: rotateY(180deg);
+}

@@ -1,0 +1,76 @@
+// Cell Styles
+.tetris-cell {
+  width: auto;
+  background: rgba(0, 0, 0, 0.8);
+  border: 4px solid; 
+  /* Border colors will be set inline, but we want a bevel effect */
+  border-top-color: rgba(255, 255, 255, 0.3) !important;
+  border-left-color: rgba(255, 255, 255, 0.3) !important;
+  border-right-color: rgba(0, 0, 0, 0.3) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.3) !important;
+  position: relative;
+  
+  &::after {
+    content: '';
+    display: block;
+    padding-bottom: 100%;
+  }
+}
+
+// Stage Styles
+.tetris-stage {
+  display: grid;
+  grid-template-rows: repeat(20, calc(35vw / 12)); // Increased size
+  grid-template-columns: repeat(12, 1fr);
+  grid-gap: 0; // No gap for classic look
+  border: 4px solid #333;
+  width: 100%;
+  max-width: 35vw; // Increased max-width
+  background: #000; // Black background
+  padding: 0;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  
+  @media (max-width: 768px) {
+    grid-template-rows: repeat(20, calc(80vw / 12));
+    max-width: 80vw;
+  }
+}
+
+// Display Styles
+.tetris-display {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  margin: 0 0 20px 0;
+  padding: 20px;
+  border: 4px solid #333;
+  min-height: 30px;
+  width: 100%;
+  border-radius: 0; // No radius
+  color: #999;
+  background: #000;
+  font-family: 'Courier New', Courier, monospace; // Retro font
+  font-size: 0.8rem;
+}
+
+// Start Button Styles
+.start-button {
+  box-sizing: border-box;
+  margin: 0 0 20px 0;
+  padding: 20px;
+  min-height: 30px;
+  width: 100%;
+  border-radius: 0; // No radius
+  border: none;
+  color: white;
+  background: #333;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 1rem;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #555;
+  }
+}

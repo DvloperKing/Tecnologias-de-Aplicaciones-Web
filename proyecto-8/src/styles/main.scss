@@ -1,0 +1,29 @@
+// Custom variables can go here before bootstrap import
+$primary: #6c5ce7; // Example friendly purple
+$secondary: #a29bfe;
+$success: #00b894;
+$info: #0984e3;
+$warning: #fdcb6e;
+$danger: #d63031;
+$light: #dfe6e9;
+$dark: #2d3436;
+
+@import "bootstrap/scss/bootstrap";
+@import "components";
+
+body {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.game-container {
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 2rem;
+  margin-top: 2rem;
+}

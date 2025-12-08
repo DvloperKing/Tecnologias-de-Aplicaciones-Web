@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo Gemini - Gestión de Tareas</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración de Fuentes -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        .sidebar-item {
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            border-radius: 8px;
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: #e0f2fe; /* Light blue for hover/active */
+            color: #0d9488; /* Teal color for text */
+        }
+        .task-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .task-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .logged-out-overlay {
+            backdrop-filter: blur(5px);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex antialiased">
+
+    <!-- Sidebar (Listas) -->
+    <aside id="sidebar" class="w-64 bg-white border-r border-gray-200 flex flex-col p-4 shadow-xl">
+        <h1 class="text-2xl font-bold text-teal-600 mb-6">ToDo Gemini</h1>
+        
+        <div id="appContent" class="flex-1 flex flex-col overflow-hidden hidden">
+            <div class="space-y-2 mb-8 flex-1 overflow-y-auto">
+                <!-- Sección Personal -->
+                <div class="text-xs font-semibold uppercase text-gray-500 mb-2">Área Personal</div>
+                <div id="myDayButton" class="sidebar-item flex items-center p-3 text-gray-700 font-medium active">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-blue-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8-3.582 8-8 8zm-1-14h2v6h-2V6zm0 8h2v2h-2v-2z"/></svg>
+                    Mi Día
+                </div>
+                <div id="personalLists" class="space-y-1">
+                    <!-- Listas personales irán aquí -->
+                </div>
+
+                <!-- Sección Profesional -->
+                <div class="text-xs font-semibold uppercase text-gray-500 pt-4 mb-2">Área Profesional</div>
+                <div id="professionalLists" class="space-y-1">
+                    <!-- Listas profesionales irán aquí -->
+                </div>
+            </div>
+
+            <!-- Botón de Añadir Lista -->
+            <button id="addListBtn" class="bg-teal-500 text-white p-3 rounded-xl font-semibold hover:bg-teal-600 transition-colors shadow-md">
+                + Nueva Lista
+            </button>
+        </div>
+
+        <!-- Información y Botón de Autenticación -->
+        <div class="mt-auto pt-4 border-t border-gray-100">
+            <p id="authStatusText" class="text-xs text-gray-400 mb-2">Sesión: <span class="text-red-500">Cerrada</span></p>
+            <p class="text-xs text-gray-400">ID de Usuario:</p>
+            <p id="userIdDisplay" class="text-sm font-mono truncate text-gray-600">No autenticado</p>
+            <button id="authBtn" class="mt-3 w-full bg-blue-500 text-white p-2 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                Iniciar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal (Tareas) -->
+    <main class="flex-1 p-8 overflow-y-auto relative">
+        <h2 id="currentListName" class="text-4xl font-extrabold text-gray-800 mb-2">Mi Día</h2>
+        <p id="currentListType" class="text-gray-500 mb-8">Tareas Prioritarias y Urgentes (Sugerencia)</p>
+
+        <!-- Formulario para Añadir Tarea -->
+        <div id="taskFormWrapper" class="mb-8 p-4 bg-white rounded-xl shadow-lg border border-gray-100 hidden">
+            <input type="text" id="newTaskTitle" placeholder="Título de la nueva tarea..." class="w-full p-2 border-none focus:ring-0 text-lg font-medium">
+            <div id="taskFormDetails" class="hidden p-2 pt-4 space-y-3">
+                <textarea id="newTaskNotes" placeholder="Agregar notas (opcional)..." class="w-full p-2 border border-gray-200 rounded-lg text-sm"></textarea>
+                <input type="datetime-local" id="newTaskDueDate" class="p-2 border border-gray-200 rounded-lg text-sm">
+                <label class="flex items-center space-x-2 text-sm text-gray-600">
+                    <input type="checkbox" id="newTaskPriority" class="rounded text-red-500 focus:ring-red-500">
+                    <span>Marcar como Prioritaria (Mi Día)</span>
+                </label>
+                <button id="saveTaskBtn" class="bg-blue-500 text-white p-2 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                    Guardar Tarea
+                </button>
+                <button id="cancelTaskBtn" class="text-gray-500 p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    Cancelar
+                </button>
+            </div>
+            <button id="showTaskDetailsBtn" class="text-teal-600 text-sm mt-2 hover:text-teal-700">
+                + Detalles y Recordatorio
+            </button>
+        </div>
+
+
+        <!-- Contenedor de Tareas -->
+        <div id="tasksContainer" class="space-y-4">
+            <!-- Las tareas se cargarán aquí -->
+            <p id="tasksPlaceholder" class="text-center text-gray-400 p-10 block">
+                Inicia sesión para ver y gestionar tus tareas.
+            </p>
+        </div>
+        
+        <!-- Overlay de No Autenticado -->
+        <div id="loggedOutOverlay" class="logged-out-overlay absolute inset-0 bg-white bg-opacity-80 flex items-center justify-center text-center">
+            <div class="p-8 bg-white rounded-xl shadow-2xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-red-500 mb-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 1 0 5 5 5 5 0 0 0-5-5zm0 14c-4.42 0-8 3.58-8 8h16c0-4.42-3.58-8-8-8z"/></svg>
+                <h3 class="text-xl font-bold mb-2 text-gray-800">Acceso Restringido</h3>
+                <p class="text-gray-600">Debes iniciar sesión para usar la aplicación de gestión de tareas y sus funciones colaborativas.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para Añadir/Editar Lista -->
+    <div id="listModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-sm">
+            <h3 class="text-xl font-semibold mb-4 text-gray-800">Crear Nueva Lista</h3>
+            <input type="text" id="listNameInput" placeholder="Nombre de la lista" class="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:ring-teal-500 focus:border-teal-500">
+            <div class="flex items-center space-x-4 mb-6">
+                <label for="listTypePersonal" class="flex items-center cursor-pointer">
+                    <input type="radio" id="listTypePersonal" name="listType" value="personal" checked class="text-teal-500">
+                    <span class="ml-2 text-gray-700">Personal</span>
+                </label>
+                <label for="listTypeProfessional" class="flex items-center cursor-pointer">
+                    <input type="radio" id="listTypeProfessional" name="listType" value="professional" class="text-teal-500">
+                    <span class="ml-2 text-gray-700">Profesional (Colaborativa)</span>
+                </label>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button id="closeListModalBtn" class="text-gray-600 p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    Cancelar
+                </button>
+                <button id="createListBtn" class="bg-teal-500 text-white p-2 rounded-lg font-medium hover:bg-teal-600 transition-colors">
+                    Crear
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Importaciones de Firebase -->
+    <script type="module">
+        // Importaciones de Firebase SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración inicial de variables globales del entorno
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Referencias a Firebase y Estado de la Aplicación
+        let app, db, auth;
+        let userId = null;
+        let isAuthReady = false;
+        let unsubscribeLists = null;
+        let unsubscribeTasks = null;
+
+        // Estado de la Aplicación
+        let currentListId = null;
+        let currentListName = 'Mi Día';
+        let currentListType = 'personal'; 
+        let isMyDayView = true;
+
+        // Referencias del DOM
+        const personalListsDiv = document.getElementById('personalLists');
+        const professionalListsDiv = document.getElementById('professionalLists');
+        const tasksContainer = document.getElementById('tasksContainer');
+        const tasksPlaceholder = document.getElementById('tasksPlaceholder');
+        const currentListNameH2 = document.getElementById('currentListName');
+        const currentListTypeP = document.getElementById('currentListType');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const myDayButton = document.getElementById('myDayButton');
+        const addListBtn = document.getElementById('addListBtn');
+        const listModal = document.getElementById('listModal');
+        const closeListModalBtn = document.getElementById('closeListModalBtn');
+        const createListBtn = document.getElementById('createListBtn');
+        const listNameInput = document.getElementById('listNameInput');
+        const saveTaskBtn = document.getElementById('saveTaskBtn');
+        const newTaskTitleInput = document.getElementById('newTaskTitle');
+        const taskFormDetails = document.getElementById('taskFormDetails');
+        const showTaskDetailsBtn = document.getElementById('showTaskDetailsBtn');
+        const newTaskNotesInput = document.getElementById('newTaskNotes');
+        const newTaskDueDateInput = document.getElementById('newTaskDueDate');
+        const newTaskPriorityInput = document.getElementById('newTaskPriority');
+        const cancelTaskBtn = document.getElementById('cancelTaskBtn');
+        const loggedOutOverlay = document.getElementById('loggedOutOverlay');
+        const authBtn = document.getElementById('authBtn');
+        const authStatusText = document.getElementById('authStatusText');
+        const appContent = document.getElementById('appContent');
+        const taskFormWrapper = document.getElementById('taskFormWrapper');
+
+
+        // --- Funciones de Utilidad de Base de Datos y Paths ---
+
+        /**
+         * Obtiene la referencia a la colección de listas del usuario actual.
+         * @returns {object} Referencia a la colección de Firestore.
+         */
+        const getListsCollectionRef = () => {
+            return collection(db, `artifacts/${appId}/users/${userId}/allLists`);
+        };
+
+        /**
+         * Obtiene la referencia a la colección de tareas para una lista específica.
+         * @param {string} listId - ID de la lista.
+         * @param {string} listType - Tipo de lista ('personal' o 'professional').
+         * @returns {object} Referencia a la subcolección de tareas de Firestore.
+         */
+        const getTasksCollectionRef = (listId, listType) => {
+            if (listType === 'professional') {
+                // Path público para tareas colaborativas
+                return collection(db, `artifacts/${appId}/public/data/sharedTasks/${listId}/tasks`);
+            }
+            // Path privado para tareas personales
+            return collection(db, `artifacts/${appId}/users/${userId}/allLists/${listId}/tasks`);
+        };
+
+
+        // --- Autenticación y Gestión de Sesión ---
+
+        /**
+         * Maneja el clic del botón de autenticación (Login con Google o Logout).
+         */
+        const handleAuth = async () => {
+            if (auth.currentUser && !auth.currentUser.isAnonymous) {
+                // Si ya está logueado con Google, cerrar sesión
+                try {
+                    await signOut(auth);
+                } catch (error) {
+                    console.error("Error al cerrar sesión:", error);
+                }
+            } else {
+                // Si no está logueado, intentar login con Google
+                try {
+                    const provider = new GoogleAuthProvider();
+                    // Prompt para seleccionar cuenta de Google
+                    await signInWithPopup(auth, provider); 
+                } catch (error) {
+                    // Si falla el popup
+                    console.error("Error al iniciar sesión con Google:", error);
+                }
+            }
+        };
+
+        authBtn.addEventListener('click', handleAuth);
+
+        /**
+         * Inicializa Firebase y establece el oyente de autenticación.
+         */
+        const setupFirebase = async () => {
+            try {
+                // setLogLevel('Debug'); // Útil para depuración de Firestore
+                
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Autenticación Inicial (uso del token del entorno o anónima)
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth); // Autenticación anónima si no hay token
+                }
+
+                // Oyente global de autenticación: se dispara cada vez que el estado cambia (login/logout)
+                onAuthStateChanged(auth, (user) => {
+                    if (user && !user.isAnonymous) {
+                        // USUARIO AUTENTICADO (Con Google, etc.)
+                        userId = user.uid;
+                        isAuthReady = true;
+                        
+                        authStatusText.innerHTML = `Sesión: <span class="text-green-500 font-semibold">Activa</span>`;
+                        authBtn.textContent = 'Cerrar Sesión (Google)';
+                        userIdDisplay.textContent = userId;
+                        
+                        loggedOutOverlay.classList.add('hidden');
+                        loggedOutOverlay.classList.remove('flex');
+                        appContent.classList.remove('hidden');
+                        taskFormWrapper.classList.remove('hidden');
+                        
+                        // Iniciar la escucha de datos del usuario
+                        listenForLists();
+                        selectMyDayView();
+                        
+                    } else {
+                        // SESIÓN CERRADA o ANÓNIMA
+                        userId = null;
+                        isAuthReady = false;
+                        
+                        authStatusText.innerHTML = `Sesión: <span class="text-red-500 font-semibold">Cerrada</span>`;
+                        authBtn.textContent = 'Iniciar Sesión (Google)';
+                        userIdDisplay.textContent = 'No autenticado';
+                        
+                        loggedOutOverlay.classList.remove('hidden');
+                        loggedOutOverlay.classList.add('flex');
+                        appContent.classList.add('hidden');
+                        taskFormWrapper.classList.add('hidden');
+                        tasksPlaceholder.textContent = 'Inicia sesión para ver y gestionar tus tareas.';
+
+                        // Detener cualquier escucha activa
+                        if (unsubscribeLists) unsubscribeLists();
+                        if (unsubscribeTasks) unsubscribeTasks();
+                        
+                        // Limpiar UI
+                        personalListsDiv.innerHTML = '';
+                        professionalListsDiv.innerHTML = '';
+                        tasksContainer.innerHTML = '';
+                        
+                        currentListNameH2.textContent = 'Mi Día';
+                        currentListTypeP.textContent = 'Tareas Prioritarias y Urgentes (Sugerencia)';
+                    }
+                });
+
+            } catch (error) {
+                console.error("Error al inicializar Firebase o autenticar:", error);
+            }
+        };
+
+
+        // --- Gestión de Listas y Tareas (Lógica de la Aplicación) ---
+
+        /**
+         * Escucha los cambios en las listas del usuario en tiempo real.
+         */
+        const listenForLists = () => {
+            if (!isAuthReady || !userId) return;
+            
+            if (unsubscribeLists) unsubscribeLists();
+
+            const q = query(getListsCollectionRef(), orderBy('createdAt', 'asc'));
+
+            unsubscribeLists = onSnapshot(q, (snapshot) => {
+                personalListsDiv.innerHTML = '';
+                professionalListsDiv.innerHTML = '';
+
+                snapshot.docs.forEach(doc => {
+                    const list = { id: doc.id, ...doc.data() };
+                    renderList(list);
+                });
+                
+            }, (error) => {
+                console.error("Error al escuchar listas:", error);
+            });
+        };
+
+        /**
+         * Renderiza un elemento de lista en la barra lateral.
+         */
+        const renderList = (list) => {
+            const listElement = document.createElement('div');
+            listElement.id = `list-${list.id}`;
+            listElement.className = `sidebar-item flex items-center p-3 text-gray-700 font-medium ${list.id === currentListId && !isMyDayView ? 'active' : ''}`;
+            listElement.dataset.listId = list.id;
+            listElement.dataset.listName = list.name;
+            listElement.dataset.listType = list.type;
+            listElement.onclick = () => selectList(list.id, list.name, list.type);
+
+            const icon = list.type === 'personal'
+                ? '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-blue-500" viewBox="0 0 24 24" fill="currentColor"><path d="M10.875 14.82c-.38.56-.23 1.34.33 1.72l1.625 1.125a1.25 1.25 0 0 0 1.517-.187l3.75-5.25a.75.75 0 0 0-1.22-1.428l-3.35 4.69-1.395-.96a.75.75 0 0 0-.18-.087zM16 8h-3V5a1 1 0 0 0-2 0v3H8a1 1 0 0 0 0 2h3v3a1 1 0 0 0 2 0v-3h3a1 1 0 0 0 0-2zM4 3a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H4z"/></svg>'
+                : '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-purple-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.38 0 2.5 1.12 2.5 2.5S13.38 10.5 12 10.5 9.5 9.38 9.5 8 10.62 5 12 5zm-7 14.25v-.25c0-1.72 2.24-3.5 5.5-3.5h3c3.26 0 5.5 1.78 5.5 3.5v.25c0 .41-.34.75-.75.75H5.75c-.41 0-.75-.34-.75-.75z"/></svg>';
+
+            listElement.innerHTML = icon + `<span class="flex-1">${list.name}</span>`;
+
+            if (list.type === 'personal') {
+                personalListsDiv.appendChild(listElement);
+            } else {
+                professionalListsDiv.appendChild(listElement);
+            }
+        };
+
+        /**
+         * Cambia la lista actualmente seleccionada y activa el oyente de tareas.
+         */
+        const selectList = (listId, listName, listType) => {
+            currentListId = listId;
+            currentListName = listName;
+            currentListType = listType;
+            isMyDayView = false;
+            
+            // Actualizar la interfaz principal
+            currentListNameH2.textContent = listName;
+            currentListTypeP.textContent = listType === 'personal' ? 'Área Personal' : `Área Profesional (Colaborativa - ID: ${userId})`;
+
+            // Resaltar lista seleccionada en el sidebar
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const selectedItem = document.getElementById(`list-${listId}`);
+            if(selectedItem) selectedItem.classList.add('active');
+            myDayButton.classList.remove('active');
+            
+            // Habilitar el formulario de adición de tareas
+            newTaskTitleInput.disabled = false;
+            saveTaskBtn.disabled = false;
+            newTaskTitleInput.placeholder = 'Título de la nueva tarea...';
+            
+            // Iniciar la escucha de tareas para la nueva lista
+            listenForTasks();
+        };
+
+        /**
+         * Selecciona la vista "Mi Día" (tareas prioritarias).
+         */
+        const selectMyDayView = () => {
+            currentListId = null;
+            isMyDayView = true;
+            currentListNameH2.textContent = 'Mi Día';
+            currentListTypeP.textContent = 'Tareas Prioritarias y Urgentes (Sugerencia)';
+
+            // Resaltar "Mi Día" y deseleccionar listas
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            myDayButton.classList.add('active');
+            
+            // Deshabilitar el formulario de adición de tareas en la vista Mi Día
+            newTaskTitleInput.disabled = true;
+            saveTaskBtn.disabled = true;
+            newTaskTitleInput.placeholder = 'Selecciona una lista para añadir tareas.';
+            taskFormDetails.classList.add('hidden');
+
+            listenForTasks();
+        }
+
+        /**
+         * Escucha los cambios en las tareas de la lista/vista actual en tiempo real.
+         */
+        const listenForTasks = () => {
+            if (!isAuthReady || !userId) return;
+
+            if (unsubscribeTasks) unsubscribeTasks();
+
+            tasksContainer.innerHTML = '';
+            
+            let taskQuery;
+
+            if (isMyDayView) {
+                // SIMULACIÓN de Mi Día: Tareas prioritarias (con limitación de la estructura)
+                // Usaremos una consulta de todas las listas y luego filtramos en el cliente (no ideal, pero funcional)
+                // Mejor, usaremos la lista personal por defecto del usuario si existe, o solo listaremos listas.
+                // Mantendremos la simplicidad: solo se muestran tareas de listas seleccionadas.
+                tasksPlaceholder.classList.remove('hidden');
+                tasksPlaceholder.textContent = 'Esta vista no soporta la adición de tareas. Selecciona una lista.';
+                return;
+            } else if (currentListId) {
+                // Vista de Lista Normal
+                taskQuery = query(getTasksCollectionRef(currentListId, currentListType), orderBy('createdAt', 'asc'));
+                tasksPlaceholder.textContent = '¡Empieza a crear tareas para esta lista!';
+            } else {
+                tasksContainer.innerHTML = '';
+                tasksPlaceholder.classList.remove('hidden');
+                return;
+            }
+            
+            unsubscribeTasks = onSnapshot(taskQuery, (snapshot) => {
+                tasksContainer.innerHTML = ''; // Limpiar tareas existentes
+                
+                if (snapshot.empty) {
+                    tasksPlaceholder.classList.remove('hidden');
+                } else {
+                    tasksPlaceholder.classList.add('hidden');
+                }
+
+                snapshot.docs.forEach(doc => {
+                    const task = { id: doc.id, ...doc.data() };
+                    renderTask(task);
+                });
+            }, (error) => {
+                console.error("Error al escuchar tareas:", error);
+            });
+        };
+
+        /**
+         * Renderiza una tarea en el contenedor principal.
+         */
+        const renderTask = (task) => {
+            const taskCard = document.createElement('div');
+            taskCard.id = `task-${task.id}`;
+            taskCard.className = `task-card bg-white p-4 rounded-xl flex items-start space-x-3 transition duration-150 ease-in-out border-l-4 ${task.completed ? 'opacity-60 border-gray-300' : 'border-teal-500'}`;
+
+            const priorityBadge = task.priority ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Prioridad</span>` : '';
+
+            const dateInfo = task.dueDate ? `
+                <div class="text-xs text-gray-500 flex items-center mt-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8-3.582 8-8 8zm-1-14h2v6h-2V6zm0 8h2v2h-2v-2z"/></svg>
+                    Vence: ${new Date(task.dueDate).toLocaleDateString()}
+                </div>` : '';
+
+            const notesInfo = task.notes ? `<p class="text-sm text-gray-600 mt-2">${task.notes}</p>` : '';
+
+            taskCard.innerHTML = `
+                <input type="checkbox" id="check-${task.id}" ${task.completed ? 'checked' : ''} class="mt-1 h-5 w-5 text-teal-600 rounded border-gray-300 focus:ring-teal-500">
+                <div class="flex-1">
+                    <label for="check-${task.id}" class="text-lg font-semibold ${task.completed ? 'line-through text-gray-500' : 'text-gray-800'}">
+                        ${task.title}
+                    </label>
+                    ${priorityBadge}
+                    ${dateInfo}
+                    ${notesInfo}
+                    <!-- Contenedor de Subtareas (Solo para listas profesionales) -->
+                    <div id="subtasks-container-${task.id}" class="mt-3 space-y-2">
+                        ${task.subtasks ? task.subtasks.map((sub, index) => renderSubtask(task.id, sub, index)).join('') : ''}
+                    </div>
+                    ${currentListType === 'professional' ? `<button class="add-subtask-btn text-xs text-blue-500 hover:text-blue-600 mt-2" data-task-id="${task.id}">+ Añadir Subtarea</button>` : ''}
+                </div>
+                <button class="delete-task-btn text-gray-400 hover:text-red-500 transition-colors" data-task-id="${task.id}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M17 6h5v2h-2v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8H2V6h5V3a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3zm-2 0H9V4h6v2zM7 8v12h10V8H7zm5 4v6h-2v-6h2zm3 0v6h-2v-6h2z"/></svg>
+                </button>
+            `;
+
+            tasksContainer.appendChild(taskCard);
+
+            // Añadir event listener para completar tarea
+            document.getElementById(`check-${task.id}`).addEventListener('change', (e) => {
+                toggleTaskCompletion(task.id, e.target.checked);
+            });
+
+            // Añadir event listener para eliminar tarea
+            taskCard.querySelector('.delete-task-btn').addEventListener('click', () => {
+                deleteTask(task.id);
+            });
+            
+            // Añadir event listener para añadir subtarea
+            const addSubtaskBtn = taskCard.querySelector('.add-subtask-btn');
+            if (addSubtaskBtn) {
+                 addSubtaskBtn.addEventListener('click', (e) => {
+                    const taskId = e.target.dataset.taskId;
+                    const subtaskContainer = document.getElementById(`subtasks-container-${taskId}`);
+                    
+                    // Crear input para nueva subtarea
+                    const inputWrapper = document.createElement('div');
+                    inputWrapper.className = 'flex items-center space-x-2';
+                    inputWrapper.innerHTML = `
+                        <input type="text" placeholder="Nueva subtarea..." class="subtask-input flex-1 p-1 border-b border-gray-300 focus:outline-none text-sm">
+                        <button class="save-subtask-btn text-green-500 hover:text-green-600 text-sm">Guardar</button>
+                    `;
+                    subtaskContainer.appendChild(inputWrapper);
+
+                    const inputElement = inputWrapper.querySelector('.subtask-input');
+                    inputElement.focus();
+                    
+                    // Lógica para guardar la subtarea
+                    inputWrapper.querySelector('.save-subtask-btn').onclick = () => {
+                        const subtaskTitle = inputElement.value.trim();
+                        if (subtaskTitle) {
+                            addSubtask(taskId, subtaskTitle);
+                            inputWrapper.remove();
+                        }
+                    };
+                });
+            }
+        };
+        
+        /**
+         * Renderiza el HTML de una subtarea.
+         */
+        const renderSubtask = (taskId, subtask, index) => {
+            return `
+                <div class="flex items-center space-x-2 text-sm text-gray-700">
+                    <input type="checkbox" ${subtask.completed ? 'checked' : ''} 
+                        class="h-4 w-4 text-blue-500 rounded border-gray-300 focus:ring-blue-500 subtask-checkbox" 
+                        data-task-id="${taskId}" data-index="${index}" disabled>
+                    <span class="${subtask.completed ? 'line-through text-gray-500' : ''} flex-1">${subtask.title}</span>
+                </div>
+            `;
+        };
+        
+        // --- Operaciones CRUD de Tareas ---
+        
+        /**
+         * Añade una nueva tarea a la lista seleccionada.
+         */
+        const addTask = async () => {
+            if (!currentListId) {
+                console.error("No hay lista seleccionada.");
+                return;
+            }
+
+            const title = newTaskTitleInput.value.trim();
+            if (title === "") return;
+
+            const dueDate = newTaskDueDateInput.value || null;
+            const notes = newTaskNotesInput.value.trim() || null;
+            const priority = newTaskPriorityInput.checked;
+
+            const newTask = {
+                title: title,
+                notes: notes,
+                dueDate: dueDate,
+                priority: priority,
+                completed: false,
+                listId: currentListId, 
+                subtasks: [],
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                await addDoc(getTasksCollectionRef(currentListId, currentListType), newTask);
+                
+                // Limpiar y resetear el formulario
+                newTaskTitleInput.value = '';
+                newTaskNotesInput.value = '';
+                newTaskDueDateInput.value = '';
+                newTaskPriorityInput.checked = false;
+                taskFormDetails.classList.add('hidden');
+                showTaskDetailsBtn.textContent = '+ Detalles y Recordatorio';
+            } catch (error) {
+                console.error("Error al añadir tarea:", error);
+            }
+        };
+
+        /**
+         * Alterna el estado de completado de una tarea.
+         */
+        const toggleTaskCompletion = async (taskId, completed) => {
+            try {
+                const taskRef = doc(getTasksCollectionRef(currentListId, currentListType), taskId);
+                await updateDoc(taskRef, { completed: completed });
+            } catch (error) {
+                console.error("Error al actualizar tarea:", error);
+            }
+        };
+
+        /**
+         * Elimina una tarea.
+         */
+        const deleteTask = async (taskId) => {
+            try {
+                const taskRef = doc(getTasksCollectionRef(currentListId, currentListType), taskId);
+                await deleteDoc(taskRef);
+            } catch (error) {
+                console.error("Error al eliminar tarea:", error);
+            }
+        };
+        
+        /**
+         * Añade una subtarea a una tarea profesional.
+         */
+        const addSubtask = async (taskId, title) => {
+            try {
+                const taskRef = doc(getTasksCollectionRef(currentListId, currentListType), taskId);
+                const newSubtask = { title: title, completed: false };
+                await updateDoc(taskRef, {
+                    subtasks: arrayUnion(newSubtask)
+                });
+            } catch (error) {
+                console.error("Error al añadir subtarea:", error);
+            }
+        };
+
+
+        // --- Event Listeners de UI ---
+
+        showTaskDetailsBtn.addEventListener('click', () => {
+            const isHidden = taskFormDetails.classList.contains('hidden');
+            taskFormDetails.classList.toggle('hidden', !isHidden);
+            showTaskDetailsBtn.textContent = isHidden ? '+ Detalles y Recordatorio' : 'Ocultar Detalles';
+        });
+
+        saveTaskBtn.addEventListener('click', addTask);
+        
+        cancelTaskBtn.addEventListener('click', () => {
+            newTaskTitleInput.value = '';
+            newTaskNotesInput.value = '';
+            newTaskDueDateInput.value = '';
+            newTaskPriorityInput.checked = false;
+            taskFormDetails.classList.add('hidden');
+            showTaskDetailsBtn.textContent = '+ Detalles y Recordatorio';
+        });
+
+        myDayButton.addEventListener('click', selectMyDayView);
+        
+        // --- Modal de Listas ---
+
+        addListBtn.addEventListener('click', () => {
+            if (!userId) {
+                console.warn("Debe iniciar sesión para crear listas.");
+                return;
+            }
+            listModal.classList.remove('hidden');
+            listModal.classList.add('flex');
+            listNameInput.value = '';
+            document.getElementById('listTypePersonal').checked = true;
+        });
+
+        closeListModalBtn.addEventListener('click', () => {
+            listModal.classList.add('hidden');
+            listModal.classList.remove('flex');
+        });
+
+        createListBtn.addEventListener('click', async () => {
+            const name = listNameInput.value.trim();
+            const type = document.querySelector('input[name="listType"]:checked').value;
+
+            if (name === "") return;
+
+            const newList = {
+                name: name,
+                type: type, // 'personal' o 'professional'
+                ownerId: userId,
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                // Guarda la lista en el path privado del usuario
+                await addDoc(getListsCollectionRef(), newList);
+                
+                // Cerrar modal
+                listModal.classList.add('hidden');
+                listModal.classList.remove('flex');
+            } catch (error) {
+                console.error("Error al crear lista:", error);
+            }
+        });
+
+
+        // Inicializar la aplicación al cargar la ventana
+        window.onload = setupFirebase;
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+:root {
+  /* Microsoft To Do Palette */
+  --color-primary: #2564cf;
+  --color-primary-hover: #1d4f9b;
+  --color-bg: #faf9f8;
+  --color-surface: #ffffff;
+  --color-text: #323130;
+  --color-text-secondary: #605e5c;
+  --color-border: #edebe9;
+  --color-sidebar-bg: #f3f2f1;
+  --color-danger: #d13438;
+  --color-success: #107c10;
+  --color-warning: #797775;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* Typography */
+  --font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-xxl: 28px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 8px rgba(0,0,0,0.1);
+  --shadow-lg: 0 8px 16px rgba(0,0,0,0.12);
+
+  /* Transitions */
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
